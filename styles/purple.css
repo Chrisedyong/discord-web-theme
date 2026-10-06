@@ -17,8 +17,48 @@
   --spoiler-hidden-background-hover: #7a45ad !important;
 }
 
-html,
-body,
-[class*="appMount"] {
-  background: linear-gradient(175deg, #2c1b47 0%, #5b2a86 75%, #8c52c7 100%) !important;
+.theme-light {
+  --discord-theme-gradient: linear-gradient(175deg, #f7f0ff 0%, #e8d7fb 75%, #d0b4ef 100%);
+  --discord-theme-surface-1: #f7f0ff;
+  --discord-theme-surface-2: #e8d7fb;
+  --discord-theme-surface-3: #d0b4ef;
+
+  --background-base-lowest: var(--discord-theme-gradient) !important;
+  --background-base-lower: var(--discord-theme-gradient) !important;
+  --background-base-low: var(--discord-theme-gradient) !important;
+  --background-surface-high: var(--discord-theme-gradient) !important;
+  --background-surface-higher: var(--discord-theme-gradient) !important;
+  --background-surface-highest: var(--discord-theme-gradient) !important;
+  --chat-background-default: var(--discord-theme-gradient) !important;
+
+  --background-primary: var(--discord-theme-surface-1) !important;
+  --background-secondary: var(--discord-theme-surface-2) !important;
+  --background-secondary-alt: var(--discord-theme-surface-2) !important;
+  --background-tertiary: var(--discord-theme-surface-3) !important;
+  --background-floating: var(--discord-theme-surface-1) !important;
+  --background-mobile-primary: var(--discord-theme-surface-1) !important;
+  --background-mobile-secondary: var(--discord-theme-surface-2) !important;
+  --background-nested-floating: var(--discord-theme-surface-1) !important;
+  --bg-base-primary: var(--discord-theme-surface-1) !important;
+  --bg-base-secondary: var(--discord-theme-surface-2) !important;
+  --bg-base-tertiary: var(--discord-theme-surface-3) !important;
+  --bg-surface-raised: var(--discord-theme-surface-1) !important;
+  --bg-surface-overlay: var(--discord-theme-surface-1) !important;
+  --bg-surface-overlay-tmp: var(--discord-theme-surface-2) !important;
+  --channeltextarea-background: rgba(255, 255, 255, 0.40) !important;
+  --input-background: rgba(255, 255, 255, 0.46) !important;
+  --modal-background: var(--discord-theme-surface-1) !important;
+  --redesign-only-background-default: var(--discord-theme-surface-1) !important;
+  --redesign-only-background-overlay: var(--discord-theme-surface-2) !important;
+  --redesign-only-background-raised: var(--discord-theme-surface-2) !important;
+  --redesign-only-background-sunken: var(--discord-theme-surface-3) !important;
+  --spoiler-hidden-background: #bc98e5 !important;
+  --spoiler-hidden-background-hover: #9d72d1 !important;
+}
+
+.theme-dark,
+.theme-light,
+.theme-dark [class*="appMount"],
+.theme-light [class*="appMount"] {
+  background: var(--discord-theme-gradient) !important;
 }

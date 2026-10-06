@@ -1,15 +1,21 @@
 {
   "manifest_version": 3,
   "name": "Discord Theme Toggle",
-  "version": "1.0.0",
-  "permissions": ["storage"],
+  "version": "1.0.1",
+  "permissions": [
+    "storage"
+  ],
   "action": {
     "default_popup": "popup.html"
   },
   "content_scripts": [
     {
-      "matches": ["https://discord.com/*"],
-      "js": ["content.js"]
+      "matches": [
+        "https://discord.com/*"
+      ],
+      "js": [
+        "content.js"
+      ]
     }
   ],
   "web_accessible_resources": [
@@ -24,7 +30,9 @@
         "styles/ocean.css",
         "styles/midnight.css"
       ],
-      "matches": ["https://discord.com/*"]
+      "matches": [
+        "https://discord.com/*"
+      ]
     }
   ]
 }

@@ -129,10 +129,18 @@ function buildCustomCss(theme) {
   const c2Opacity = Number(theme.color2Opacity || 100);
   const c3Opacity = Number(theme.color3Opacity || 100);
 
-  const gradient = `linear-gradient(${angle}deg, ${rgbaFromHex(c1, c1Opacity)} 0%, ${rgbaFromHex(c2, c2Opacity)} 75%, ${rgbaFromHex(c3, c3Opacity)} 100%)`;
+  const color1 = rgbaFromHex(c1, c1Opacity);
+  const color2 = rgbaFromHex(c2, c2Opacity);
+  const color3 = rgbaFromHex(c3, c3Opacity);
+  const gradient = `linear-gradient(${angle}deg, ${color1} 0%, ${color2} 75%, ${color3} 100%)`;
 
   const spoiler = deriveSpoilerColors(c1, c2, c3);
 
+  // Custom means custom: use exactly the colors selected in the popup in
+  // BOTH Discord dark and light modes. The previous version mixed the colors
+  // heavily toward white in light mode, which made custom themes look ignored.
+  // Solid compatibility variables are also supplied because Discord uses a mix
+  // of the newer --background-base-* tokens and older surface tokens.
   return `
 .discord-profile-green .avatar__03630,
 .discord-profile-green .icon_bd6d20 {
@@ -140,8 +148,13 @@ function buildCustomCss(theme) {
   box-shadow: 0 0 0 2px rgba(87, 242, 135, 0.35) !important;
 }
 
-.theme-dark {
+.theme-dark,
+.theme-light {
   --discord-theme-gradient: ${gradient};
+  --discord-theme-custom-1: ${color1};
+  --discord-theme-custom-2: ${color2};
+  --discord-theme-custom-3: ${color3};
+
   --background-base-lowest: var(--discord-theme-gradient) !important;
   --background-base-lower: var(--discord-theme-gradient) !important;
   --background-base-low: var(--discord-theme-gradient) !important;
@@ -149,13 +162,37 @@ function buildCustomCss(theme) {
   --background-surface-higher: var(--discord-theme-gradient) !important;
   --background-surface-highest: var(--discord-theme-gradient) !important;
   --chat-background-default: var(--discord-theme-gradient) !important;
+
+  --background-primary: var(--discord-theme-custom-1) !important;
+  --background-secondary: var(--discord-theme-custom-2) !important;
+  --background-secondary-alt: var(--discord-theme-custom-2) !important;
+  --background-tertiary: var(--discord-theme-custom-3) !important;
+  --background-floating: var(--discord-theme-custom-1) !important;
+  --background-mobile-primary: var(--discord-theme-custom-1) !important;
+  --background-mobile-secondary: var(--discord-theme-custom-2) !important;
+  --background-nested-floating: var(--discord-theme-custom-1) !important;
+  --bg-base-primary: var(--discord-theme-custom-1) !important;
+  --bg-base-secondary: var(--discord-theme-custom-2) !important;
+  --bg-base-tertiary: var(--discord-theme-custom-3) !important;
+  --bg-surface-raised: var(--discord-theme-custom-1) !important;
+  --bg-surface-overlay: var(--discord-theme-custom-1) !important;
+  --bg-surface-overlay-tmp: var(--discord-theme-custom-2) !important;
+  --channeltextarea-background: var(--discord-theme-custom-2) !important;
+  --input-background: var(--discord-theme-custom-2) !important;
+  --modal-background: var(--discord-theme-custom-1) !important;
+  --redesign-only-background-default: var(--discord-theme-custom-1) !important;
+  --redesign-only-background-overlay: var(--discord-theme-custom-2) !important;
+  --redesign-only-background-raised: var(--discord-theme-custom-2) !important;
+  --redesign-only-background-sunken: var(--discord-theme-custom-3) !important;
+
   --spoiler-hidden-background: ${spoiler.hidden} !important;
   --spoiler-hidden-background-hover: ${spoiler.hover} !important;
 }
 
-html,
-body,
-[class*="appMount"] {
+.theme-dark,
+.theme-light,
+.theme-dark [class*="appMount"],
+.theme-light [class*="appMount"] {
   background: var(--discord-theme-gradient) !important;
 }
 `;
