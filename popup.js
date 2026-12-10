@@ -1,4 +1,5 @@
 const themeEnabled = document.getElementById("themeEnabled");
+const themeSolid = document.getElementById("themeSolid");
 const themeName = document.getElementById("themeName");
 const customSection = document.getElementById("customSection");
 
@@ -115,74 +116,101 @@ async function loadSettings() {
   const result = await chrome.storage.local.get([
     "discordThemeEnabled",
     "discordThemeName",
-    "customTheme"
+    "customTheme",
+    "discordThemeSolid"
   ]);
 
-  const customTheme = result.customTheme || DEFAULT_CUSTOM_THEME;
+  const customTheme = { ...DEFAULT_CUSTOM_THEME, ...(result.customTheme || {}) };
 
   themeEnabled.checked = !!result.discordThemeEnabled;
-  themeName.value = result.discordThemeName || "blue";
+  themeSolid.checked = !!result.discordThemeSolid;
+  themeName.value = Array.from(themeName.options).some(option => option.value === result.discordThemeName) ? result.discordThemeName : "blue";
 
   applyThemeToInputs(customTheme);
   updateCustomVisibility();
 }
 
-async function saveSettings() {
-  await chrome.storage.local.set({
+let pendingTimer = null;
+let lastSaved = null;
+let ready = false;
+
+function readSettings() {
+  return {
     discordThemeEnabled: themeEnabled.checked,
     discordThemeName: themeName.value,
+    discordThemeSolid: themeSolid.checked,
     customTheme: {
-      gradientAngle: Number(gradientAngle.value || 175),
+      gradientAngle: gradientAngle.value === "" ? 175 : clamp(Number(gradientAngle.value), 0, 360),
       color1: color1.value,
       color2: color2.value,
       color3: color3.value,
-      color1Opacity: Number(color1Opacity.value || 100),
-      color2Opacity: Number(color2Opacity.value || 100),
-      color3Opacity: Number(color3Opacity.value || 100)
+      color1Opacity: Number(color1Opacity.value),
+      color2Opacity: Number(color2Opacity.value),
+      color3Opacity: Number(color3Opacity.value)
     }
+  };
+}
+
+function saveSettings() {
+  if (!ready) return;
+  if (pendingTimer !== null) clearTimeout(pendingTimer);
+  pendingTimer = null;
+  const snapshot = readSettings();
+  const key = JSON.stringify(snapshot);
+  if (lastSaved === key) return;
+  lastSaved = key;
+  void chrome.storage.local.set(snapshot).catch(error => {
+    if (lastSaved === key) lastSaved = null;
+    console.warn("[Discord Theme] Could not save settings:", error);
   });
 }
 
+// Live previews are throttled, with an immediate save on commit.
+function scheduleSave() {
+  if (!ready || pendingTimer !== null) return;
+  pendingTimer = setTimeout(saveSettings, 120);
+}
+
 themeEnabled.addEventListener("change", saveSettings);
-
-themeName.addEventListener("change", async () => {
+themeSolid.addEventListener("change", saveSettings);
+themeName.addEventListener("change", () => {
   updateCustomVisibility();
-  await saveSettings();
+  saveSettings();
 });
 
-gradientAngle.addEventListener("input", saveSettings);
-color1.addEventListener("input", saveSettings);
-color2.addEventListener("input", saveSettings);
-color3.addEventListener("input", saveSettings);
+for (const control of [gradientAngle, color1, color2, color3, color1Opacity, color2Opacity, color3Opacity]) {
+  control.addEventListener("input", () => {
+    updateOpacityLabels();
+    scheduleSave();
+  });
+  control.addEventListener("change", saveSettings);
+}
 
-color1Opacity.addEventListener("input", async () => {
-  updateOpacityLabels();
-  await saveSettings();
-});
-
-color2Opacity.addEventListener("input", async () => {
-  updateOpacityLabels();
-  await saveSettings();
-});
-
-color3Opacity.addEventListener("input", async () => {
-  updateOpacityLabels();
-  await saveSettings();
-});
-
-randomizeButton.addEventListener("click", async () => {
+randomizeButton.addEventListener("click", () => {
   const theme = generateNiceRandomTheme();
-
   themeName.value = "custom";
   themeEnabled.checked = true;
   updateCustomVisibility();
   applyThemeToInputs(theme);
-
-  await chrome.storage.local.set({
-    discordThemeEnabled: true,
-    discordThemeName: "custom",
-    customTheme: theme
-  });
+  saveSettings();
 });
 
-loadSettings();
+// Commit a pending preview when the popup loses visibility, where supported.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && pendingTimer !== null) saveSettings();
+});
+window.addEventListener("pagehide", () => {
+  if (pendingTimer !== null) saveSettings();
+});
+
+const controls = document.querySelectorAll("input, select, button");
+for (const control of controls) control.disabled = true;
+loadSettings().then(() => {
+  lastSaved = JSON.stringify(readSettings());
+  ready = true;
+}).catch(error => {
+  console.warn("[Discord Theme] Could not load settings:", error);
+  ready = true;
+}).finally(() => {
+  for (const control of controls) control.disabled = false;
+});

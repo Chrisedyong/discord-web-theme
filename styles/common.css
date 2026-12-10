@@ -1,0 +1,21 @@
+/* Only explicit image properties receive a gradient. No global transparency. */
+:is(.theme-dark, .theme-light) #app-mount,
+#app-mount:is(.theme-dark, .theme-light),
+#app-mount :is(.theme-dark, .theme-light) :is([class^="chat_"], [class*=" chat_"], [class^="sidebar_"], [class*=" sidebar_"]),
+:is(.theme-dark, .theme-light) #app-mount :is([class^="chat_"], [class*=" chat_"], [class^="sidebar_"], [class*=" sidebar_"]) {
+  background-color: var(--discord-theme-render-color, var(--discord-theme-gradient-underlay, var(--discord-theme-surface-1))) !important;
+  background-image: var(--discord-theme-render-image, var(--discord-theme-gradient)) !important;
+}
+
+/* Inherits through theme containers without modifying any Discord-owned class. */
+html.discord-theme-solid:is(.theme-dark, .theme-light),
+html.discord-theme-solid :is(.theme-dark, .theme-light) {
+  --discord-theme-render-image: none;
+  --discord-theme-render-color: var(--discord-theme-surface-1);
+}
+
+.discord-profile-green .avatar__03630,
+.discord-profile-green .icon_bd6d20 {
+  border-color: var(--green-360) !important;
+  box-shadow: 0 0 0 2px rgba(87, 242, 135, 0.35) !important;
+}

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Discord Theme Toggle",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "permissions": [
     "storage"
   ],
@@ -28,7 +28,8 @@
         "styles/rose.css",
         "styles/gold.css",
         "styles/ocean.css",
-        "styles/midnight.css"
+        "styles/midnight.css",
+        "styles/common.css"
       ],
       "matches": [
         "https://discord.com/*"
